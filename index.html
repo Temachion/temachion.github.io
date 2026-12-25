@@ -1,21 +1,179 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Temachion</title>
+  <meta name="description" content="Temachion 开源组织：面向昇腾 NPU、NVIDIA GPU 和海光 DCU 的算子诊断、优化与可复测性能评估。">
+  <title>Temachion · 硬件算子优化</title>
   <style>
-    :root { color-scheme: light dark; }
-    body { font: 1.125rem/1.6 system-ui, sans-serif; margin: 0; }
-    main { max-width: 42rem; margin: 12vh auto 0; padding: 1.5rem; }
-    h1 { font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.1; margin: 0 0 1rem; }
+    :root {
+      color-scheme: light;
+      --paper: #f6f7f2;
+      --ink: #152a2a;
+      --muted: #4c625e;
+      --line: #ccd7d0;
+      --accent: #006653;
+      --panel: #142e2d;
+      --on-panel: #e9f3ec;
+      --mint: #b9f3cd;
+      font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    a { color: var(--accent); text-underline-offset: .22em; }
+    a:hover { text-decoration-thickness: .16em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.18; }
+    code, .eyebrow, .metric strong { font-family: ui-monospace, Consolas, monospace; }
+    .wrap { width: min(72rem, calc(100% - 3rem)); margin-inline: auto; }
+    .top, .foot, .nav { display: flex; align-items: center; gap: .5rem 1.4rem; flex-wrap: wrap; }
+    .top, .foot { justify-content: space-between; padding-block: 1.2rem; }
+    .top { border-bottom: 1px solid var(--line); }
+    .top a { text-decoration: none; }
+    .top a:hover { text-decoration: underline; }
+    .brand { display: inline-flex; align-items: center; gap: .6rem; color: var(--ink); font-weight: 800; }
+    .brand::before { content: ""; width: .85rem; aspect-ratio: 1; background: var(--accent); transform: rotate(45deg); }
+    .nav { font-size: .9rem; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(3.5rem, 8vw, 7rem); }
+    .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .09em; }
+    h1 { font-size: clamp(2.5rem, 7.6vw, 6.25rem); letter-spacing: -.07em; margin-block: .55rem .75rem; }
+    h2 { font-size: clamp(1.9rem, 4.6vw, 3rem); margin-block: .35rem .8rem; }
+    h3 { font-size: 1.28rem; }
+    .tagline { font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 750; line-height: 1.35; }
+    .intro, .section-intro { max-width: 43rem; color: var(--muted); margin-top: .9rem; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.4rem; margin-top: 1.55rem; }
+    .button { display: inline-block; padding: .6rem 1rem; color: white; background: var(--accent); border-radius: .4rem; font-weight: 700; text-decoration: none; }
+    .button:hover { background: var(--panel); }
+    .button:focus-visible { outline-color: var(--accent); }
+    .devices { padding: clamp(1.1rem, 3vw, 2rem); color: var(--on-panel); background: var(--panel); border-radius: .75rem; }
+    .devices .eyebrow { color: var(--mint); margin-bottom: .75rem; }
+    .metric { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; border-top: 1px solid #42635e; padding-block: .72rem; color: inherit; text-decoration: none; }
+    .metric:hover span:first-child { text-decoration: underline; text-underline-offset: .2em; }
+    .metric strong { color: var(--mint); font-size: 1.6rem; }
+    .metric small { margin-left: .3rem; color: #c1d6cd; white-space: nowrap; }
+    .section { border-top: 1px solid var(--line); padding-block: clamp(2.2rem, 5vw, 4.1rem); }
+    .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.55rem; }
+    .project { display: grid; gap: .85rem; padding: clamp(1.15rem, 3vw, 1.65rem); border: 1px solid var(--line); border-radius: .65rem; background: #fff; }
+    .project p, .foot { color: var(--muted); }
+    .project h3 a { color: var(--ink); }
+    .archive { display: grid; gap: 1.75rem; margin-top: 1.55rem; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: .92rem; }
+    caption { text-align: left; font-size: 1.12rem; font-weight: 750; margin-bottom: .55rem; }
+    th, td { padding: .65rem .55rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: top; }
+    thead { background: #e9efe9; }
+    tbody th { font-weight: 600; }
+    th:first-child { width: 35%; }
+    th:nth-child(2) { width: 33%; }
+    th:nth-child(3) { width: 13%; }
+    thead th:nth-child(n+3), td:nth-child(n+3) { text-align: right; }
+    td:last-child { color: var(--accent); font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .notes { margin-top: 1.35rem; padding-left: 1rem; border-left: 3px solid var(--accent); color: var(--muted); font-size: .9rem; }
+    .notes p + p { margin-top: .5rem; }
+    .foot { border-top: 1px solid var(--line); font-size: .9rem; }
+    @media (max-width: 46rem) {
+      .hero, .projects { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 30rem) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .nav { gap: .4rem .8rem; }
+      table { font-size: .81rem; }
+      th, td { padding-inline: .28rem; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Temachion</h1>
-    <p>Explore Temachion’s open-source projects.</p>
-    <p><a href="https://github.com/Temachion">View the organization on GitHub</a></p>
+  <header class="top wrap">
+    <a class="brand" href="#about">Temachion</a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#about">组织介绍</a>
+      <a href="#projects">开源项目</a>
+      <a href="#benchmarks">优化效果</a>
+      <a href="https://github.com/Temachion">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" id="about" aria-labelledby="site-title">
+      <div>
+        <p class="eyebrow">OPEN SOURCE / KERNEL ENGINEERING</p>
+        <h1 id="site-title">Temachion</h1>
+        <p class="tagline">用硬件证据指导算子优化</p>
+        <p class="intro">Temachion 是一个专注于 AI 加速器算子性能的开源组织。我们把硬件性能采集、源码与编译产物分析、正确性验证和正式评测连成一套流程，并公开优化实现、评测基线与复测入口。</p>
+        <div class="actions">
+          <a class="button" href="#benchmarks">查看优化效果</a>
+          <a href="#projects">浏览开源项目</a>
+        </div>
+      </div>
+      <aside class="devices" aria-labelledby="devices-title">
+        <h2 class="eyebrow" id="devices-title">公开评测归档 · 按设备</h2>
+        <a class="metric" href="#ascend"><span>昇腾 910B</span><span><strong>26</strong><small>个算子</small></span></a>
+        <a class="metric" href="#nvidia"><span>NVIDIA RTX 5090</span><span><strong>14</strong><small>个算子</small></span></a>
+        <a class="metric" href="#hygon"><span>海光 BW1000</span><span><strong>15</strong><small>个算子</small></span></a>
+      </aside>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <p class="eyebrow">01 / PROJECTS</p>
+      <h2 id="projects-title">开源项目</h2>
+      <div class="projects">
+        <article class="project">
+          <p class="eyebrow">诊断与优化平台</p>
+          <h3><a href="https://github.com/Temachion/HG-KDA">HG-KDA</a></h3>
+          <p>Hardware-Grounded Kernel Design Agent。将成对性能采集、源码与编译产物分析、Triton 候选验证和正式评测连接起来，支持昇腾、NVIDIA 和海光工作流。</p>
+          <p><a href="https://github.com/Temachion/HG-KDA#readme">查看使用指南</a></p>
+        </article>
+        <article class="project">
+          <p class="eyebrow">源码与评测归档</p>
+          <h3><a href="https://github.com/Temachion/kda_operator">kda_operator</a></h3>
+          <p>保存三类设备的优化源码、历史评测结果、计时基线和复测用例。无需加速卡即可查看归档与校验快照，有对应设备时可运行复测。</p>
+          <p><a href="https://github.com/Temachion/kda_operator#readme">查看归档与复测说明</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks" aria-labelledby="benchmarks-title">
+      <p class="eyebrow">02 / BENCHMARKS</p>
+      <h2 id="benchmarks-title">算子优化效果</h2>
+      <p class="section-intro">以下为公开归档中的代表性历史正式评测。每个数字仅对应当次设备、用例和基线；点击算子可查看固定版本的评分记录。</p>
+      <div class="archive">
+        <table id="ascend">
+          <caption>昇腾 910B</caption>
+          <thead><tr><th scope="col">算子</th><th scope="col">参考基线</th><th scope="col">用例</th><th scope="col">CANN 分数</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/ascend/cross_out/score.json"><code>cross_out</code></a></th><td>CANN 原生单 API</td><td>21</td><td>3.8684×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/ascend/uniform/score.json"><code>uniform</code></a></th><td>CANN Uniform + Clamp 兼容组合</td><td>18</td><td>2.3985×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/ascend/log10_/score.json"><code>log10_</code></a></th><td>CANN 原生单 API</td><td>36</td><td>0.9409×</td></tr>
+          </tbody>
+        </table>
+        <table id="nvidia">
+          <caption>NVIDIA GeForce RTX 5090</caption>
+          <thead><tr><th scope="col">算子</th><th scope="col">计时基线</th><th scope="col">用例</th><th scope="col">加速比</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/nvidia/gcd/score.json"><code>gcd</code></a></th><td>FlagGems（固定源码）</td><td>20</td><td>2.3196×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/nvidia/cross_entropy_loss/score.json"><code>cross_entropy_loss</code></a></th><td>QuACK 0.6.5</td><td>20</td><td>4.2874×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/nvidia/selective_scan/score.json"><code>selective_scan</code></a></th><td>Mamba 2.3.2.post1</td><td>20</td><td>4.5288×</td></tr>
+          </tbody>
+        </table>
+        <table id="hygon">
+          <caption>海光 BW1000（gfx936）</caption>
+          <thead><tr><th scope="col">算子</th><th scope="col">计时基线</th><th scope="col">用例</th><th scope="col">加速比</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/hygon/gcd/score.json"><code>gcd</code></a></th><td>FlagGems 5.4.0（HIP ffs shim）</td><td>20</td><td>4.9917×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/hygon/apply_rotary_pos_emb/score.json"><code>apply_rotary_pos_emb</code></a></th><td>FlashAttention 2.8.3 DTK</td><td>20</td><td>3.8415×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/hygon/selective_scan/score.json"><code>selective_scan</code></a></th><td>Mamba 2.3.2.post1 HIP</td><td>20</td><td>12.9161×</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notes">
+        <p>昇腾列为 CANN 正式分数，不是 FlagGems A/B 加速比。NVIDIA 与海光列为相应计时用例加速比的几何平均。低于 1× 表示未超过对应参考；不同设备或基线的成绩不合并。</p>
+        <p><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/README.md">查看完整结果、基线说明与复测命令</a></p>
+      </div>
+    </section>
   </main>
+  <footer class="foot wrap">
+    <span>Temachion · 开源算子工程</span>
+    <a href="https://github.com/Temachion/temachion.github.io">站点源码</a>
+  </footer>
 </body>
 </html>
