@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Temachion is an open-source organization focused on kernel diagnosis, optimization, and reproducible benchmarks for Ascend NPUs, NVIDIA GPUs, and Hygon DCUs.">
+  <title>Temachion · Hardware Kernel Optimization</title>
+  <link rel="canonical" href="https://temachion.github.io/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://temachion.github.io/">
+  <link rel="alternate" hreflang="en" href="https://temachion.github.io/en/">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="#about">Temachion</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="https://github.com/Temachion">GitHub</a>
+      <a class="language-link" href="../" lang="zh-CN" hreflang="zh-CN">中文</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" id="about" aria-labelledby="site-title">
+      <div>
+        <p class="eyebrow">OPEN SOURCE / KERNEL ENGINEERING</p>
+        <h1 id="site-title">Temachion</h1>
+        <p class="tagline">Hardware-guided kernel optimization</p>
+        <p class="intro">Temachion is an open-source organization focused on kernel performance for AI accelerators. We use hardware profiling and analysis of source code and compiler output to guide optimization, then verify correctness and run formal benchmarks. We publish optimized implementations, benchmark baselines, and instructions for reproducing the results.</p>
+        <div class="actions">
+          <a class="button" href="#benchmarks">View benchmarks</a>
+          <a href="#projects">Explore open-source projects</a>
+        </div>
+      </div>
+      <aside class="devices" aria-labelledby="devices-title">
+        <h2 class="eyebrow" id="devices-title">Public benchmark archive by device</h2>
+        <a class="metric" href="#ascend"><span>Ascend 910B</span><span><strong>26</strong><small>operators</small></span></a>
+        <a class="metric" href="#nvidia"><span>NVIDIA RTX 5090</span><span><strong>14</strong><small>operators</small></span></a>
+        <a class="metric" href="#hygon"><span>Hygon BW1000</span><span><strong>15</strong><small>operators</small></span></a>
+      </aside>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <p class="eyebrow">01 / PROJECTS</p>
+      <h2 id="projects-title">Open-source projects</h2>
+      <div class="projects">
+        <article class="project">
+          <p class="eyebrow">Diagnosis and optimization</p>
+          <h3><a href="https://github.com/Temachion/HG-KDA">HG-KDA</a></h3>
+          <p>Hardware-Grounded Kernel Design Agent brings together paired profiling, analysis of source and compiler output, Triton candidate validation, and formal benchmarking. It supports workflows for Ascend, NVIDIA, and Hygon.</p>
+          <p><a href="https://github.com/Temachion/HG-KDA#readme">Read the usage guide</a></p>
+        </article>
+        <article class="project">
+          <p class="eyebrow">Source and benchmark archive</p>
+          <h3><a href="https://github.com/Temachion/kda_operator">kda_operator</a></h3>
+          <p>Optimized source, historical results, timing baselines, and test cases for all three platforms. Browse and verify archived snapshots without an accelerator, or rerun benchmarks on the corresponding device.</p>
+          <p><a href="https://github.com/Temachion/kda_operator#readme">Browse the archive and rerun instructions</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks" aria-labelledby="benchmarks-title">
+      <p class="eyebrow">02 / BENCHMARKS</p>
+      <h2 id="benchmarks-title">Kernel optimization results</h2>
+      <p class="section-intro">These are selected historical results from formal evaluations in the public archive. Each result applies only to the listed device, test cases, and baseline. Follow an operator link to its score record at a fixed revision.</p>
+      <div class="archive">
+        <table id="ascend">
+          <caption>Ascend 910B</caption>
+          <thead><tr><th scope="col">Operator</th><th scope="col">Reference baseline</th><th scope="col">Cases</th><th scope="col">CANN score</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/ascend/cross_out/score.json"><code>cross_out</code></a></th><td>Single native CANN API</td><td>21</td><td>3.8684×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/ascend/uniform/score.json"><code>uniform</code></a></th><td>CANN Uniform + Clamp compatibility baseline</td><td>18</td><td>2.3985×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/ascend/log10_/score.json"><code>log10_</code></a></th><td>Single native CANN API</td><td>36</td><td>0.9409×</td></tr>
+          </tbody>
+        </table>
+        <table id="nvidia">
+          <caption>NVIDIA GeForce RTX 5090</caption>
+          <thead><tr><th scope="col">Operator</th><th scope="col">Timing baseline</th><th scope="col">Cases</th><th scope="col">Speedup</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/nvidia/gcd/score.json"><code>gcd</code></a></th><td>FlagGems (pinned source)</td><td>20</td><td>2.3196×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/nvidia/cross_entropy_loss/score.json"><code>cross_entropy_loss</code></a></th><td>QuACK 0.6.5</td><td>20</td><td>4.2874×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/nvidia/selective_scan/score.json"><code>selective_scan</code></a></th><td>Mamba 2.3.2.post1</td><td>20</td><td>4.5288×</td></tr>
+          </tbody>
+        </table>
+        <table id="hygon">
+          <caption>Hygon BW1000 (gfx936)</caption>
+          <thead><tr><th scope="col">Operator</th><th scope="col">Timing baseline</th><th scope="col">Cases</th><th scope="col">Speedup</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/hygon/gcd/score.json"><code>gcd</code></a></th><td>FlagGems 5.4.0 (HIP ffs shim)</td><td>20</td><td>4.9917×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/hygon/apply_rotary_pos_emb/score.json"><code>apply_rotary_pos_emb</code></a></th><td>FlashAttention 2.8.3 DTK</td><td>20</td><td>3.8415×</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/src/kda_operator/hygon/selective_scan/score.json"><code>selective_scan</code></a></th><td>Mamba 2.3.2.post1 HIP</td><td>20</td><td>12.9161×</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notes">
+        <p>The Ascend column reports formal CANN scores, not FlagGems A/B speedups. NVIDIA and Hygon speedups are geometric means across the timed cases. A result below 1× means the implementation did not outperform its reference. Results from different devices or baselines are not combined.</p>
+        <p><a href="https://github.com/Temachion/kda_operator/blob/665473d9f73ae55269736a5738447f2d91be462a/README.md">See all results, baseline details, and commands to rerun the benchmarks</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="foot wrap">
+    <span>Temachion · Open-source kernel engineering</span>
+    <a href="https://github.com/Temachion/temachion.github.io">Website source</a>
+  </footer>
+</body>
+</html>
